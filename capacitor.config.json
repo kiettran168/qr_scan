@@ -1,0 +1,5 @@
+{
+  "appId": "com.example.qrscanner",
+  "appName": "QR Scanner",
+  "webDir": "dist"
+}

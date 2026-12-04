@@ -1,10 +1,13 @@
 <script setup>
 import { ref } from 'vue'
 import CameraScanner from './components/CameraScanner.vue'
+import NativeScanner from './components/NativeScanner.vue'
+import { isNative } from './utils/nativeScan.js'
 import ResultCard from './components/ResultCard.vue'
 import { decodeFile } from './utils/decode.js'
 import { parseScan } from './utils/parse.js'
 
+const native = isNative() // true inside the Android/iOS app
 const result = ref(null) // { parsed, bytes }
 const error = ref('')
 const busy = ref(false)
@@ -55,14 +58,15 @@ function trySample() {
     <template v-else>
       <section class="card">
         <h2>Scan with camera</h2>
-        <CameraScanner @result="show" />
+        <NativeScanner v-if="native" @result="show" />
+        <CameraScanner v-else @result="show" />
       </section>
 
       <section class="card">
         <h2>Or use a photo</h2>
         <p class="muted">Works without camera permission or HTTPS.</p>
         <div class="row">
-          <label class="button">
+          <label v-if="!native" class="button">
             Take photo
             <input type="file" accept="image/*" capture="environment" hidden @change="onFile" />
           </label>
