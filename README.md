@@ -51,6 +51,34 @@ once. The phone also needs Google Play Services (emulators need a "Google Play" 
 
 `npm run sync`, then run again from Android Studio / Xcode (or `npm run android` / `npm run ios`).
 
+## No Android Studio? Build the APK on GitHub (free)
+
+`.github/workflows/android-apk.yml` builds the Android app on GitHub's servers, so your computer
+only needs Git and a browser.
+
+1. Create a GitHub account and a new empty repository (private is fine), e.g. `qr-scanner`.
+2. In this folder (use Git for Windows or GitHub Desktop):
+   ```bash
+   git init
+   git add .
+   git commit -m "QR scanner"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-NAME/qr-scanner.git
+   git push -u origin main
+   ```
+3. On GitHub open the **Actions** tab. The build starts by itself on each push to `main`
+   (or choose *Build Android APK* -> *Run workflow*). It usually takes a few minutes.
+4. When it shows a green tick, open the run and download **qr-scanner-debug-apk** under *Artifacts*.
+   Unzip it to get `app-debug.apk`.
+5. Send the APK to your phone (USB cable, Google Drive, Zalo...), open it, and allow
+   *install unknown apps* when asked.
+
+Good to know:
+- Each build is signed with a fresh debug key, so **uninstall the old version** before installing a new APK.
+- If the build fails, open the failed step in the run log. Usual fixes: change `java-version` in the
+  workflow, or raise `minSdkVersion` if Gradle names a number.
+- Running `npm install` once on your computer creates `package-lock.json`. Commit it to make builds repeatable.
+
 ## Test in a browser (no native build)
 
 ```bash
