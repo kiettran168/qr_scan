@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # GitHub's runner already has the Android SDK (ANDROID_HOME). Just make sure
+      # the licenses are accepted so Gradle can download any missing SDK parts.
       - name: Accept Android SDK licenses
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)

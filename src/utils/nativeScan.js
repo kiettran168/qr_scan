@@ -68,10 +68,7 @@ export async function scanNative() {
   }
 
   try {
-    const { barcodes } = await BarcodeScanner.scan({
-      formats: [BarcodeFormat.QrCode],
-      autoZoom: true, // helps with small, dense codes
-    })
+    const { barcodes } = await BarcodeScanner.scan({ formats: [BarcodeFormat.QrCode] })
     return barcodes.length ? barcodeText(barcodes[0]) : null
   } catch (e) {
     if (/cancel/i.test(e?.message || '')) return null // user closed the scanner

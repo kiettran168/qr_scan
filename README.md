@@ -79,6 +79,19 @@ Good to know:
   workflow, or raise `minSdkVersion` if Gradle names a number.
 - Running `npm install` once on your computer creates `package-lock.json`. Commit it to make builds repeatable.
 
+## Host the web version on GitHub Pages (free)
+
+`.github/workflows/pages.yml` publishes the browser version at `https://YOUR-NAME.github.io/qr-scanner/`.
+It's HTTPS, so the phone camera works with no certificate warning, and it needs no server.
+
+1. Push the project to GitHub (see above).
+2. Repo **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
+3. Push again, or run *Deploy web version* from the **Actions** tab. When it's green, the link is
+   shown in the run summary (and in Settings -> Pages). Open it on any phone.
+
+Notes: on a free GitHub account Pages needs a **public** repository (nothing in this project is secret).
+Only the scanner can live on Pages. The generator needs its small Node server for saving data.
+
 ## Test in a browser (no native build)
 
 ```bash

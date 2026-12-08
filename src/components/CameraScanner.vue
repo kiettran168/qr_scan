@@ -74,8 +74,8 @@ onBeforeUnmount(stop)
       <div class="frame" />
     </div>
     <div class="row">
-      <button v-if="!active" @click="start">Start camera</button>
-      <button v-else class="secondary" @click="stop">Stop camera</button>
+      <button v-if="!active" class="block" @click="start">Start camera</button>
+      <button v-else class="secondary block" @click="stop">Stop camera</button>
     </div>
     <p v-if="error" class="error">{{ error }}</p>
   </div>
