@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 import CameraScanner from './components/CameraScanner.vue'
 import NativeScanner from './components/NativeScanner.vue'
-import { isNative } from './utils/nativeScan.js'
 import ResultCard from './components/ResultCard.vue'
+import { isNative } from './utils/nativeScan.js'
 import { decodeFile } from './utils/decode.js'
 import { parseScan } from './utils/parse.js'
 
@@ -51,26 +51,33 @@ function trySample() {
 
 <template>
   <main class="container">
-    <h1>QR Scanner</h1>
+    <header class="appbar">
+      <div class="logo">QR</div>
+      <div>
+        <h1>QR Scanner</h1>
+        <p>Read product QR codes</p>
+      </div>
+    </header>
 
     <ResultCard v-if="result" :result="result" @again="result = null" />
 
     <template v-else>
       <section class="card">
-        <h2>Scan with camera</h2>
+        <h2>Scan a code</h2>
+        <p class="muted">Hold steady, with the whole code inside the frame.</p>
         <NativeScanner v-if="native" @result="show" />
         <CameraScanner v-else @result="show" />
       </section>
 
       <section class="card">
         <h2>Or use a photo</h2>
-        <p class="muted">Works without camera permission or HTTPS.</p>
+        <p class="muted">Works without camera permission, and a still photo often reads dense codes better.</p>
         <div class="row">
-          <label v-if="!native" class="button">
+          <label v-if="!native" class="button secondary grow-btn">
             Take photo
             <input type="file" accept="image/*" capture="environment" hidden @change="onFile" />
           </label>
-          <label class="button secondary">
+          <label class="button secondary grow-btn">
             Choose image
             <input type="file" accept="image/*" hidden @change="onFile" />
           </label>
@@ -79,7 +86,7 @@ function trySample() {
         <p v-if="error" class="error">{{ error }}</p>
       </section>
 
-      <p class="muted center"><a href="#" @click.prevent="trySample">Show a sample result</a></p>
+      <p class="center"><button class="linklike" @click="trySample">Show a sample result</button></p>
     </template>
   </main>
 </template>

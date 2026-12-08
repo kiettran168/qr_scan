@@ -23,7 +23,7 @@ async function start() {
 <template>
   <div>
     <div class="row">
-      <button :disabled="busy" @click="start">{{ busy ? 'Opening scanner…' : 'Scan with camera' }}</button>
+      <button class="block" :disabled="busy" @click="start">{{ busy ? 'Opening scanner…' : 'Scan with camera' }}</button>
     </div>
     <p v-if="error" class="error">{{ error }}</p>
   </div>
