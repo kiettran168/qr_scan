@@ -1,20 +1,53 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import CameraScanner from './components/CameraScanner.vue'
 import NativeScanner from './components/NativeScanner.vue'
 import ResultCard from './components/ResultCard.vue'
 import { isNative } from './utils/nativeScan.js'
 import { decodeFile } from './utils/decode.js'
 import { parseScan } from './utils/parse.js'
+import { isTrustedHost, fetchLive, downgradeUnknownRef } from './utils/live.js'
+import { encodeFragment } from './utils/format.js'
 
 const native = isNative() // true inside the Android/iOS app
+
+// When a normal camera opens a sticker address in the browser, this page is the viewer.
+const viewerUrl = /\/r\/[A-Za-z0-9_-]+\/?$/.test(window.location.pathname) ? window.location.href : null
+
 const result = ref(null) // { parsed, bytes }
+const live = ref(null) // fresh data from the server, if reachable
+const checking = ref(false)
 const error = ref('')
 const busy = ref(false)
+let ticket = 0
 
-function show(text) {
+async function show(text, sameOrigin = false) {
   error.value = ''
-  result.value = { parsed: parseScan(text), bytes: new TextEncoder().encode(text).length }
+  const parsed = downgradeUnknownRef(parseScan(text), sameOrigin)
+  result.value = { parsed, bytes: new TextEncoder().encode(text).length }
+  live.value = null
+  checking.value = false
+  const mine = ++ticket
+
+  // Show the printed snapshot immediately, then try to improve on it.
+  if (!parsed.id || !parsed.origin) return
+  if (!sameOrigin && !isTrustedHost(parsed.origin)) return
+  checking.value = true
+  const data = await fetchLive(parsed.origin, parsed.id)
+  if (mine !== ticket) return // the user already moved on
+  live.value = data
+  checking.value = false
+}
+
+function again() {
+  if (viewerUrl) {
+    window.location.href = import.meta.env.BASE_URL
+    return
+  }
+  ticket++
+  result.value = null
+  live.value = null
+  checking.value = false
 }
 
 async function onFile(e) {
@@ -36,17 +69,18 @@ async function onFile(e) {
 
 // Lets you check the display side without scanning anything.
 function trySample() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 48
-  const g = c.getContext('2d')
-  const grad = g.createLinearGradient(0, 0, 48, 48)
-  grad.addColorStop(0, '#2563eb')
-  grad.addColorStop(1, '#10b981')
-  g.fillStyle = grad
-  g.fillRect(0, 0, 48, 48)
-  const img = c.toDataURL('image/jpeg', 0.5).split(',')[1]
-  show(JSON.stringify({ v: 1, name: 'Sản phẩm mẫu', origin: 'Việt Nam', purchaseDate: '2026-12-03', img }))
+  const fields = {
+    name: 'Sản phẩm mẫu',
+    origin: 'Việt Nam',
+    purchaseDate: '2026-12-03',
+    maintenance: 'Thay lọc mỗi 6 tháng\nLần gần nhất: 03/06/2026',
+  }
+  show(`https://qr.example.vn/r/demo2026#${encodeFragment(fields)}`)
 }
+
+onMounted(() => {
+  if (viewerUrl) show(viewerUrl, true)
+})
 </script>
 
 <template>
@@ -59,7 +93,16 @@ function trySample() {
       </div>
     </header>
 
-    <ResultCard v-if="result" :result="result" @again="result = null" />
+    <ResultCard
+      v-if="result"
+      :result="result"
+      :live="live"
+      :checking="checking"
+      :again-label="viewerUrl ? 'Open the scanner' : 'Scan another'"
+      @again="again"
+    />
+
+    <p v-else-if="viewerUrl" class="muted center">Loading…</p>
 
     <template v-else>
       <section class="card">

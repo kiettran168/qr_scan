@@ -1,6 +1,7 @@
 # Publishes the web version of the scanner to GitHub Pages (HTTPS, so the phone camera works).
 # One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
 # Then push to main (or Actions tab -> "Deploy web version" -> Run workflow).
+# Works on a custom domain (recommended for printed stickers) and on user.github.io/repo/.
 name: Deploy web version
 
 on:
@@ -27,10 +28,18 @@ jobs:
         with:
           node-version: 22
 
+      # Tells us whether the site lives at a custom domain ("") or under /repo-name.
+      - id: pages
+        uses: actions/configure-pages@v5
+
       - name: Install and build
+        env:
+          VITE_BASE: "${{ steps.pages.outputs.base_path }}/"
         run: |
           npm install
           npm run build
+          # GitHub Pages has no rewrites: serve the app for any address such as /r/<id>
+          cp dist/index.html dist/404.html
 
       - uses: actions/upload-pages-artifact@v4
         with:

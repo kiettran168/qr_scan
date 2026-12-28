@@ -1,7 +1,6 @@
 # QR Scanner
 
-Vue 3 app that scans the generator's **Embedded data** QR codes and shows tên, xuất xứ, ngày mua
-and the thumbnail photo. It also recognises plain links and text. It runs as a web page **and** as a
+Vue 3 app that scans the generator's printed sticker codes and shows tên, xuất xứ, ngày mua and maintenance. It also recognises plain links and text. It runs as a web page **and** as a
 native Android/iOS app (Capacitor 8), from the same code.
 
 - In the native app, scanning uses Google ML Kit, which copes much better with dense codes.
@@ -81,16 +80,36 @@ Good to know:
 
 ## Host the web version on GitHub Pages (free)
 
-`.github/workflows/pages.yml` publishes the browser version at `https://YOUR-NAME.github.io/qr-scanner/`.
-It's HTTPS, so the phone camera works with no certificate warning, and it needs no server.
+`.github/workflows/pages.yml` publishes the browser version. Steps:
 
 1. Push the project to GitHub (see above).
 2. Repo **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
-3. Push again, or run *Deploy web version* from the **Actions** tab. When it's green, the link is
-   shown in the run summary (and in Settings -> Pages). Open it on any phone.
+3. Push again, or run *Deploy web version* from the **Actions** tab.
 
-Notes: on a free GitHub account Pages needs a **public** repository (nothing in this project is secret).
-Only the scanner can live on Pages. The generator needs its small Node server for saving data.
+It works at `https://YOUR-NAME.github.io/qr-scanner/` and, for printed stickers, on **your own domain**:
+Settings -> Pages -> Custom domain (then add the DNS record GitHub shows you). The workflow detects which
+one you use and sets the right base path. It also publishes `404.html`, so addresses like `/r/<id>` open the app.
+
+On a free GitHub account Pages needs a **public** repository (nothing in this project is secret).
+
+## Printed stickers: one code, two stages
+
+The generator prints codes like `https://qr.yourdomain.vn/r/k7x2m9qa#v=1&t=...`
+(see the generator's README). This app handles them everywhere:
+
+- **Scanner app (offline):** reads the snapshot after `#`. No internet needed.
+- **Normal phone camera:** opens the address, and this web version shows the same data (needs internet).
+- **Old JSON codes** printed earlier are still readable.
+- The address may have a path in front (`https://user.github.io/repo/r/<id>`); it is still recognised.
+- A bare address (no data after `#`) is treated as a sticker only on a host listed in `VITE_TRUSTED_HOSTS`;
+  anywhere else it is just a link.
+- Live data from the native app needs the server address to be `https://` (Android blocks plain `http://`
+  from the app), and the server must allow cross-site reads of `GET /api/records/<id>`. The generator's server does.
+- **Stage 2, live data:** once your server is running, set `VITE_TRUSTED_HOSTS` (copy `.env.example` to
+  `.env` and commit it). The app then asks that host for fresh data by ID, falls back to the printed
+  snapshot when offline, and says which one it is showing. With the default (empty) it never contacts a server.
+
+The printed-code format is defined in `src/utils/format.js`, an identical copy of the generator's file.
 
 ## Test in a browser (no native build)
 
@@ -107,8 +126,12 @@ Dense codes decode more reliably from a still photo than from live video.
 ```
 capacitor.config.json              app id/name, web build folder
 scripts/patch-native.mjs           camera permission + ML Kit settings for Android/iOS
+src/utils/format.js                the printed-code contract (shared with the generator)
+src/utils/parse.js                 QR text -> record / ref / link / text
+src/utils/live.js                  optional fresh data from a trusted server
 src/utils/nativeScan.js            ML Kit scanning (installs Android module, asks iOS permission)
 src/components/NativeScanner.vue   "Scan with camera" button inside the app
 src/components/CameraScanner.vue   live camera for browsers
-src/utils/parse.js                 QR text -> record / link / text
+src/components/ResultCard.vue      shows the decoded result
+src/App.vue                        scanner screen, photo fallback, and the viewer for /r/<id>
 ```
